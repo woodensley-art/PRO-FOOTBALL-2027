@@ -1,0 +1,108 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PRO FOOTBALL 2027</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#061426;color:white;
+ font-family:Arial,sans-serif;
+ text-align:center;
+}
+header{
+ padding:20px;
+ background:linear-gradient(120deg,#063d70,#087dba);
+}
+h1{margin:5px;font-size:30px}
+.menu{padding:25px 15px}
+button{
+ display:block;width:90%;max-width:350px;
+ margin:12px auto;padding:17px;
+ border:1px solid #58caff;border-radius:9px;
+ background:linear-gradient(90deg,#07538b,#087fc1);
+ color:white;font-size:18px;font-weight:bold;
+ cursor:pointer;
+}
+button:active{transform:scale(.97)}
+#game{display:none;padding:15px}
+#field{
+ position:relative;width:100%;height:340px;
+ background:repeating-linear-gradient(
+  90deg,#168447 0px,#168447 55px,
+  #13783e 55px,#13783e 110px);
+ border:3px solid white;
+ overflow:hidden;
+}
+.line{
+ position:absolute;left:50%;top:0;height:100%;
+ border-left:2px solid white;
+}
+.circle{
+ position:absolute;width:90px;height:90px;
+ border:2px solid white;border-radius:50%;
+ left:calc(50% - 45px);top:calc(50% - 45px);
+}
+.player{
+ position:absolute;font-size:27px;
+}
+#ball{position:absolute;font-size:23px;left:48%;top:48%}
+.controls{display:flex;justify-content:center;gap:10px}
+.controls button{width:75px}
+#message{padding:15px}
+</style>
+</head>
+<body>
+
+<header>
+<h1>⚽ PRO FOOTBALL 2027</h1>
+<p>THE NEW FOOTBALL EXPERIENCE</p>
+</header>
+
+<div class="menu" id="menu">
+<h2>MENU PRINCIPAL</h2>
+<button onclick="start()">⚽ MATCH AMICAL</button>
+<button onclick="alert('Mode carrière bientôt disponible')">🏆 CARRIÈRE</button>
+<button onclick="alert('Équipe bientôt disponible')">👥 MON ÉQUIPE</button>
+<button onclick="alert('Transferts bientôt disponibles')">🔄 TRANSFERTS</button>
+<button onclick="alert('Paramètres bientôt disponibles')">⚙️ PARAMÈTRES</button>
+</div>
+
+<div id="game">
+<h2>MATCH AMICAL</h2>
+<div id="score">0 - 0</div>
+<div id="field">
+<div class="line"></div>
+<div class="circle"></div>
+<div class="player" style="left:15%;top:40%">🔵</div>
+<div class="player" style="left:35%;top:25%">🔵</div>
+<div class="player" style="left:70%;top:60%">🔴</div>
+<div id="ball">⚽</div>
+</div>
+<div class="controls">
+<button onclick="action('TIR')">A<br>TIR</button>
+<button onclick="action('PASSE')">B<br>PASSE</button>
+<button onclick="action('LOB')">C<br>LOB</button>
+</div>
+<p id="message">Le match commence !</p>
+<button onclick="back()">RETOUR AU MENU</button>
+</div>
+
+<script>
+function start(){
+ document.getElementById('menu').style.display='none';
+ document.getElementById('game').style.display='block';
+}
+function back(){
+ document.getElementById('game').style.display='none';
+ document.getElementById('menu').style.display='block';
+}
+function action(a){
+ document.getElementById('message').textContent=
+ a+' : action sélectionnée !';
+}
+</script>
+</body>
+</html>
