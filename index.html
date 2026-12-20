@@ -4,540 +4,333 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>PRO FOOTBALL 2027 - Ultimate Edition</title>
+<title>PRO FOOTBALL 2027</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#020b17;color:white;font-family:Arial;overflow:hidden}
-button{cursor:pointer;touch-action:none}
-#menu{
- height:100vh;display:flex;align-items:center;
- justify-content:center;flex-direction:column;
- background:
- linear-gradient(90deg,#020b17e8,#020b1770,#020b17e8),
- url('https://images.unsplash.com/photo-1522778119026-d647f0596c20?w=1600') center/cover;
-}
-.logo{font-size:clamp(28px,5vw,55px);font-weight:900;
- text-shadow:0 0 18px #00aaff,0 3px 8px black}
-.sub{letter-spacing:6px;color:#9bdcff;font-weight:bold}
-.menu button{
- width:270px;margin:7px;padding:15px;
- border:1px solid #68d9ff;border-radius:5px;
- color:white;font-size:16px;font-weight:bold;
- background:linear-gradient(110deg,#07539a,#08a6d9);
- box-shadow:0 4px 18px #008cff55
-}
-.menu button:hover{filter:brightness(1.3)}
-#game{display:none;position:relative;width:100vw;height:100vh}
-canvas{width:100%;height:100%;display:block}
-#score{
- position:absolute;top:12px;left:50%;transform:translateX(-50%);
- padding:12px 25px;background:#031326ed;
- border:1px solid #65caff;border-radius:8px;
- font-weight:bold;font-size:18px;white-space:nowrap
-}
-#clock{
- position:absolute;top:62px;left:50%;transform:translateX(-50%);
- background:#031326e8;padding:6px 18px;border-radius:5px
-}
-#message{
- position:absolute;top:103px;left:50%;transform:translateX(-50%);
- padding:8px 15px;background:#031326c9;border-radius:6px;
- white-space:nowrap
-}
-#back{
- position:absolute;top:12px;left:12px;
- color:white;background:#082b4b;border:1px solid #65caff;
- padding:10px;border-radius:6px
-}
-#controls{
- position:absolute;bottom:14px;left:12px;right:12px;
- display:flex;justify-content:space-between;align-items:end
-}
-.pad{display:grid;grid-template-columns:repeat(3,48px);gap:4px}
-.pad button,.actions button{
- color:white;background:#052b4ce8;
- border:2px solid #60caff;border-radius:12px;font-weight:bold
-}
-.pad button{height:46px;font-size:23px}
-.actions{display:flex;gap:8px}
-.actions button{width:60px;height:60px;font-size:15px}
-.actions button:first-child{background:#087fc8}
-#loading{
- position:absolute;inset:0;display:none;align-items:center;
- justify-content:center;background:#020b17;z-index:10
-}
-@media(orientation:portrait){
- #game:after{
- content:"Tourne ton téléphone en mode paysage";
- position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
- background:#031326;padding:15px;border-radius:8px;
- border:1px solid #65caff;pointer-events:none
- }
-}
+body{margin:0;background:#061326;color:white;font-family:Arial;overflow:hidden}
+button{border:0;border-radius:12px;padding:13px 20px;font-weight:bold;color:white;background:#087cf0}
+#menu{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:linear-gradient(#06132699,#061326ee),radial-gradient(circle at center,#1763a8,#061326)}
+h1{font-size:clamp(32px,7vw,65px);margin:8px;text-shadow:0 4px 15px #000}
+#menu p{color:#b8d9ff}
+.menu-buttons{display:grid;grid-template-columns:repeat(2,minmax(130px,190px));gap:12px;margin-top:25px}
+#game{display:none;position:fixed;inset:0}
+canvas{display:block}
+#hud{position:absolute;top:12px;left:50%;transform:translateX(-50%);background:#061326dd;border:1px solid #ffffff44;padding:10px 25px;border-radius:12px;text-align:center;white-space:nowrap}
+#score{font-size:22px;font-weight:bold}
+#clock{font-size:13px;color:#b8d9ff}
+#controls{position:absolute;bottom:18px;left:0;right:0;display:flex;justify-content:space-between;align-items:end;padding:0 18px;pointer-events:none}
+#move{display:grid;grid-template-columns:repeat(3,48px);grid-template-rows:repeat(2,48px);gap:5px;pointer-events:auto}
+#move button,#actions button{background:#071b32dd;border:1px solid #8ecaff;color:white;width:48px;height:48px;padding:0;font-size:16px}
+#move .up{grid-column:2}
+#move .left{grid-column:1;grid-row:2}
+#move .down{grid-column:2;grid-row:2}
+#move .right{grid-column:3;grid-row:2}
+#actions{display:grid;grid-template-columns:repeat(2,58px);gap:8px;pointer-events:auto}
+#actions button{width:58px;height:58px;border-radius:50%;background:#087cf0}
+#actions button small{display:block;font-size:9px}
+#back{position:absolute;top:12px;left:12px;background:#071b32dd}
+@media(orientation:portrait){#game:after{content:"Tourne ton téléphone en mode paysage";position:absolute;inset:0;background:#061326ee;display:grid;place-items:center;font-size:22px;text-align:center;padding:30px;pointer-events:none}}
 </style>
 </head>
 <body>
 
 <div id="menu">
- <div class="logo">⚽ PRO FOOTBALL 2027</div>
- <div class="sub">ULTIMATE EDITION</div>
- <br>
- <button onclick="startGame()">▶ JOUER</button>
- <button onclick="alert('Mode carrière en développement')">🏆 CARRIÈRE</button>
- <button onclick="alert('Gestion de club en développement')">👥 MON ÉQUIPE</button>
- <button onclick="alert('Marché des transferts en développement')">🔄 TRANSFERTS</button>
- <button onclick="alert('Paramètres en développement')">⚙ PARAMÈTRES</button>
+<h1>PRO FOOTBALL 2027</h1>
+<p>LE FOOTBALL PREND UNE NOUVELLE DIMENSION</p>
+<div class="menu-buttons">
+<button onclick="startGame()">⚽ JOUER</button>
+<button onclick="alert('Mode carrière : bientôt disponible !')">🏆 CARRIÈRE</button>
+<button onclick="alert('Mode entraînement : bientôt disponible !')">🎯 ENTRAÎNEMENT</button>
+<button onclick="alert('Paramètres : bientôt disponibles !')">⚙️ PARAMÈTRES</button>
+</div>
+<p>VERSION 5 • 3D STADIUM</p>
 </div>
 
 <div id="game">
- <canvas id="scene"></canvas>
- <button id="back" onclick="backMenu()">MENU</button>
- <div id="score">🔵 PF27 0 - 0 ADV 🔴</div>
- <div id="clock">00:00</div>
- <div id="message">BON MATCH !</div>
-
- <div id="controls">
-  <div class="pad">
-   <span></span><button data-key="up">⬆</button><span></span>
-   <button data-key="left">⬅</button>
-   <button data-key="down">⬇</button>
-   <button data-key="right">➡</button>
-  </div>
-  <div class="actions">
-   <button onclick="shoot()">A<br>TIR</button>
-   <button onclick="pass()">B<br>PASSE</button>
-   <button onclick="lob()">C<br>LOB</button>
-  </div>
- </div>
+<button id="back" onclick="backMenu()">MENU</button>
+<div id="hud"><div id="score">BLEU 0 - 0 ROUGE</div><div id="clock">00:00</div></div>
+<div id="controls">
+<div id="move">
+<button class="up" data-key="up">▲</button>
+<button class="left" data-key="left">◀</button>
+<button class="down" data-key="down">▼</button>
+<button class="right" data-key="right">▶</button>
+</div>
+<div id="actions">
+<button onclick="shoot()">A<small>TIR</small></button>
+<button onclick="passBall()">B<small>PASSE</small></button>
+<button onclick="lobBall()">C<small>LOBER</small></button>
+<button onclick="changePlayer()">↻<small>JOUEUR</small></button>
+</div>
+</div>
 </div>
 
 <script type="importmap">
-{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}
 </script>
-
 <script type="module">
-import * as THREE from 'three';
+import * as THREE from "three";
 
-const canvas=document.getElementById('scene');
-const renderer=new THREE.WebGLRenderer({canvas,antialias:true});
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));
-renderer.shadowMap.enabled=true;
-renderer.outputColorSpace=THREE.SRGBColorSpace;
-renderer.toneMapping=THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure=1.35;
+let scene,camera,renderer,player,ball,keeper;
+let players=[],enemies=[],keys={};
+let scoreBlue=0,scoreRed=0,seconds=0,playing=false;
+let ballVelocity=new THREE.Vector3();
+let activePlayer=0,clockTimer;
 
-const scene=new THREE.Scene();
-scene.background=new THREE.Color(0x06172b);
-scene.fog=new THREE.Fog(0x06172b,75,160);
+const game=document.getElementById("game");
+const menu=document.getElementById("menu");
+const scoreText=document.getElementById("score");
+const clockText=document.getElementById("clock");
 
-const camera=new THREE.PerspectiveCamera(48,1,.1,220);
-camera.position.set(0,34,43);
-
-scene.add(new THREE.HemisphereLight(0x8ebcff,0x142a18,1.5));
-
-const moon=new THREE.DirectionalLight(0xffffff,2.4);
-moon.position.set(-20,40,20);
-moon.castShadow=true;
-moon.shadow.mapSize.set(1024,1024);
-scene.add(moon);
-
-// STADE
-const stadium=new THREE.Group();
-scene.add(stadium);
-
-function material(color,roughness=.8){
- return new THREE.MeshStandardMaterial({color,roughness});
-}
-
-const grass=new THREE.Mesh(
- new THREE.PlaneGeometry(42,68),
- material(0x16763b)
-);
-grass.rotation.x=-Math.PI/2;
-grass.receiveShadow=true;
-scene.add(grass);
-
-// Rayures du gazon
-for(let i=0;i<8;i++){
- const s=new THREE.Mesh(
-  new THREE.PlaneGeometry(42,8.5),
-  material(i%2?0x16763b:0x208347)
- );
- s.rotation.x=-Math.PI/2;
- s.position.set(0,.018,-29.75+i*8.5);
- scene.add(s);
-}
-
-// LIGNES
-const white=new THREE.MeshBasicMaterial({color:0xffffff});
-function line(x,z,w,h){
- const m=new THREE.Mesh(new THREE.BoxGeometry(w,.035,h),white);
- m.position.set(x,.07,z);
- scene.add(m);
-}
-line(0,-34,42,.15);
-line(0,34,42,.15);
-line(-21,0,.15,68);
-line(21,0,.15,68);
-line(0,0,42,.15);
-
-function circle(radius,x,z){
- const m=new THREE.Mesh(
-  new THREE.RingGeometry(radius-.08,radius,.08,100),
-  white
- );
- m.rotation.x=-Math.PI/2;
- m.position.set(x,.08,z);
- scene.add(m);
-}
-circle(6,0,0);
-circle(9,0,0);
-
-function rect(x,z,w,h){
- line(x,z-h/2,w,.15);
- line(x,z+h/2,w,.15);
- line(x-w/2,z,.15,h);
- line(x+w/2,z,.15,h);
-}
-rect(0,-25,19,17);
-rect(0,25,19,17);
-
-// BUTS
-function goal(z){
- const mat=material(0xffffff);
- for(const x of [-4,4]){
-  const p=new THREE.Mesh(new THREE.BoxGeometry(.17,2.5,.17),mat);
-  p.position.set(x,1.25,z);
-  scene.add(p);
- }
- const bar=new THREE.Mesh(new THREE.BoxGeometry(8,.17,.17),mat);
- bar.position.set(0,2.5,z);
- scene.add(bar);
-}
-goal(-34);
-goal(34);
-
-// TRIBUNES
-for(const side of [-1,1]){
- for(let row=0;row<5;row++){
-  const step=new THREE.Mesh(
-   new THREE.BoxGeometry(9,1.4,76),
-   material(row%2?0x152e50:0x203e66)
-  );
-  step.position.set(side*(24+row*.65),row*1.45+1,0);
-  scene.add(step);
- }
-}
-
-// SUPPORTERS : petites silhouettes colorées
-const crowdGeo=new THREE.SphereGeometry(.24,6,5);
-const crowdColors=[0xeeeeee,0x167aff,0xe33a48,0xffd34c,0x38c68c];
-for(const side of [-1,1]){
- for(let row=0;row<5;row++){
-  for(let i=0;i<170;i++){
-   const x=side*(21.5+row*.7);
-   const z=-35+i*.42;
-   const person=new THREE.Mesh(
-    crowdGeo,material(crowdColors[(i+row)%crowdColors.length])
-   );
-   person.position.set(x,row*1.4+2.1,z);
-   scene.add(person);
-  }
- }
-}
-
-// PROJECTEURS
-for(const x of [-29,29]){
- for(const z of [-29,29]){
-  const pole=new THREE.Mesh(
-   new THREE.CylinderGeometry(.22,.35,18,8),
-   material(0x77899d)
-  );
-  pole.position.set(x,9,z);
-  scene.add(pole);
-
-  const lamp=new THREE.PointLight(0xc5e5ff,160,55,2);
-  lamp.position.set(x,19,z);
-  scene.add(lamp);
-
-  const head=new THREE.Mesh(
-   new THREE.BoxGeometry(3,.5,1.2),
-   material(0xe6f5ff)
-  );
-  head.position.set(x,18,z);
-  scene.add(head);
- }
-}
-
-// JOUEURS
-function player(color,x,z){
+function makePlayer(color,x,z){
  const group=new THREE.Group();
- const shirt=material(color,.55);
- const skin=material(0xc88e6d);
- const shorts=material(0x101d2c);
- const boots=material(0x080b11);
- const limbs=[];
-
- const body=new THREE.Mesh(
-  new THREE.CylinderGeometry(.42,.55,1.05,14),shirt
- );
- body.position.y=1.48;
- group.add(body);
-
- const head=new THREE.Mesh(
-  new THREE.SphereGeometry(.3,16,12),skin
- );
- head.position.y=2.25;
- group.add(head);
-
- const hair=new THREE.Mesh(
-  new THREE.SphereGeometry(.305,12,8,0,Math.PI*2,0,Math.PI*.55),
-  material(0x20160e)
- );
- hair.position.y=2.32;
- group.add(hair);
-
- for(const side of [-1,1]){
-  const arm=new THREE.Group();
-  const upper=new THREE.Mesh(
-   new THREE.CylinderGeometry(.12,.15,.65,10),shirt
-  );
-  upper.position.y=-.3;
-  arm.add(upper);
-  arm.position.set(side*.5,1.85,0);
-  group.add(arm);
-  limbs.push(arm);
-
-  const leg=new THREE.Group();
-  const thigh=new THREE.Mesh(
-   new THREE.CylinderGeometry(.15,.13,.65,10),shorts
-  );
-  thigh.position.y=-.3;
-  leg.add(thigh);
-
-  const foot=new THREE.Mesh(
-   new THREE.BoxGeometry(.23,.14,.42),boots
-  );
-  foot.position.set(0,-.65,-.1);
-  leg.add(foot);
-  leg.position.set(side*.2,.95,0);
-  group.add(leg);
-  limbs.push(leg);
+ const shirt=new THREE.MeshStandardMaterial({color});
+ const skin=new THREE.MeshStandardMaterial({color:0xd9a477});
+ const shorts=new THREE.MeshStandardMaterial({color:0x17263d});
+ const body=new THREE.Mesh(new THREE.CapsuleGeometry(.25,.48,4,8),shirt);
+ body.position.y=1.05;group.add(body);
+ const head=new THREE.Mesh(new THREE.SphereGeometry(.18,12,12),skin);
+ head.position.y=1.55;group.add(head);
+ for(let side of [-1,1]){
+  const leg=new THREE.Mesh(new THREE.CapsuleGeometry(.09,.42,4,8),shorts);
+  leg.position.set(side*.12,.48,0);group.add(leg);
+  const arm=new THREE.Mesh(new THREE.CapsuleGeometry(.065,.32,4,8),skin);
+  arm.position.set(side*.29,1.12,0);group.add(arm);
  }
  group.position.set(x,0,z);
- group.traverse(o=>{
-  if(o.isMesh){o.castShadow=true;o.receiveShadow=true}
- });
  scene.add(group);
- return {group,limbs};
+ return group;
 }
 
-const blue=[
- player(0x087bff,0,10),
- player(0x087bff,-8,5),
- player(0x087bff,8,5),
- player(0x087bff,-11,-8),
- player(0x087bff,11,-8),
- player(0x087bff,-6,22),
- player(0x087bff,6,22)
-];
-const red=[
- player(0xe52b39,-8,-12),
- player(0xe52b39,8,-12),
- player(0xe52b39,-10,-23),
- player(0xe52b39,10,-23),
- player(0xe52b39,0,-27),
- player(0xe52b39,-6,-18),
- player(0xe52b39,6,-18)
-];
-const keeperBlue=player(0xffd32a,0,31);
-const keeperRed=player(0xffd32a,0,-31);
+function setup(){
+ scene=new THREE.Scene();
+ scene.background=new THREE.Color(0x07182c);
+ scene.fog=new THREE.Fog(0x07182c,30,75);
 
-// BALLON
-const ball=new THREE.Mesh(
- new THREE.SphereGeometry(.42,24,20),
- material(0xffffff,.35)
-);
-ball.position.set(0,.42,9);
-scene.add(ball);
+ camera=new THREE.PerspectiveCamera(55,innerWidth/innerHeight,.1,150);
+ camera.position.set(0,16,22);
+ camera.lookAt(0,0,0);
 
-const ballVelocity=new THREE.Vector3();
-let active=false;
-let time=0,blueScore=0,redScore=0;
-let kicked=0;
-let controlled=blue[0];
-let last=performance.now();
-const keys={up:false,down:false,left:false,right:false};
+ renderer=new THREE.WebGLRenderer({antialias:true});
+ renderer.setSize(innerWidth,innerHeight);
+ renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+ renderer.shadowMap.enabled=true;
+ game.appendChild(renderer.domElement);
 
-function say(t){document.getElementById('message').textContent=t}
-function score(){
- document.getElementById('score').textContent=
- '🔵 PF27 '+blueScore+' - '+redScore+' ADV 🔴';
-}
-function reset(){
- ball.position.set(controlled.group.position.x,.42,
- controlled.group.position.z-1);
- ballVelocity.set(0,0,0);
- kicked=0;
-}
-function shoot(){
- if(!active)return;
- ballVelocity.set(0,2.7,-19);
- kicked=1;
- say('⚡ TIR PUISSANT !');
-}
-function pass(){
- if(!active)return;
- ballVelocity.set(5,1,-12);
- kicked=1;
- say('PASSE !');
-}
-function lob(){
- if(!active)return;
- ballVelocity.set(2,10,-13);
- kicked=1;
- say('LOB !');
-}
-window.shoot=shoot;
-window.pass=pass;
-window.lob=lob;
+ scene.add(new THREE.HemisphereLight(0xb8dcff,0x24401d,2));
+ const sun=new THREE.DirectionalLight(0xffffff,2.5);
+ sun.position.set(-8,18,8);
+ sun.castShadow=true;
+ scene.add(sun);
 
-function update(){
- const p=controlled.group;
- let dx=0,dz=0;
- if(keys.up)dz--;
- if(keys.down)dz++;
- if(keys.left)dx--;
- if(keys.right)dx++;
+ const grass=new THREE.Mesh(
+  new THREE.PlaneGeometry(30,48),
+  new THREE.MeshStandardMaterial({color:0x167b3a})
+ );
+ grass.rotation.x=-Math.PI/2;grass.receiveShadow=true;scene.add(grass);
 
- const moving=dx!==0||dz!==0;
- if(moving){
-  const len=Math.hypot(dx,dz);
-  dx/=len;dz/=len;
-  p.position.x=THREE.MathUtils.clamp(p.position.x+dx*.2,-19,19);
-  p.position.z=THREE.MathUtils.clamp(p.position.z+dz*.2,-32,32);
-  p.rotation.y=Math.atan2(-dx,-dz);
+ const lineMat=new THREE.MeshBasicMaterial({color:0xffffff});
+ function line(x,z,w,d){
+  const m=new THREE.Mesh(new THREE.BoxGeometry(w,.025,d),lineMat);
+  m.position.set(x,.025,z);scene.add(m);
  }
- const phase=performance.now()*.014;
- controlled.limbs.forEach((l,i)=>{
-  l.rotation.x=moving?Math.sin(phase+i*Math.PI)*.65:0;
- });
+ line(0,-23,30,.12);line(0,23,30,.12);
+ line(-15,0,.12,46);line(15,0,.12,46);
+ line(0,0,30,.08);
+ const circle=new THREE.Mesh(new THREE.RingGeometry(4.8,4.9,64),lineMat);
+ circle.rotation.x=-Math.PI/2;circle.position.y=.04;scene.add(circle);
 
- if(kicked===0){
-  ball.position.set(p.position.x,.42,p.position.z-1);
- }else{
-  ball.position.addScaledVector(ballVelocity,.016);
-  ballVelocity.y-=.15;
-  if(ball.position.y<.42){
-   ball.position.y=.42;
-   ballVelocity.y=Math.abs(ballVelocity.y)*.4;
+ // Gradins et projecteurs
+ for(let side of [-1,1]){
+  const stand=new THREE.Mesh(
+   new THREE.BoxGeometry(34,4,5),
+   new THREE.MeshStandardMaterial({color:0x183a61})
+  );
+  stand.position.set(0,2,side*27);scene.add(stand);
+  const lamp=new THREE.PointLight(0xb9dcff,35,45);
+  lamp.position.set(side*13,10,side*20);scene.add(lamp);
+ }
+
+ // Buts
+ for(let z of [-23,23]){
+  const goal=new THREE.Group();
+  const mat=new THREE.MeshStandardMaterial({color:0xffffff});
+  for(let x of [-3,3]){
+   const post=new THREE.Mesh(new THREE.BoxGeometry(.15,2.5,.15),mat);
+   post.position.set(x,1.25,0);goal.add(post);
   }
-  ballVelocity.multiplyScalar(.993);
-  kicked-=.016;
- }
- ball.rotation.x+=.1;
- ball.rotation.z+=.1;
-
- // Déplacement des gardiens
- for(const keeper of [keeperBlue,keeperRed]){
-  keeper.group.position.x+=
-   (THREE.MathUtils.clamp(ball.position.x,-3,3)-
-   keeper.group.position.x)*.018;
+  const bar=new THREE.Mesh(new THREE.BoxGeometry(6,.15,.15),mat);
+  bar.position.y=2.5;goal.add(bar);
+  goal.position.z=z;scene.add(goal);
  }
 
- // Adversaires : déplacement simple vers le ballon
- red.forEach((enemy,i)=>{
-  const targetX=ball.position.x*(.3+i*.04);
-  enemy.group.position.x+=(targetX-enemy.group.position.x)*.002;
- });
+ players=[];
+ for(let i=0;i<5;i++){
+  players.push(makePlayer(0x087cf0,-8+i*4,7+(i%2)*3));
+ }
+ enemies=[];
+ for(let i=0;i<5;i++){
+  enemies.push(makePlayer(0xe52e3d,-8+i*4,-7-(i%2)*3));
+ }
+ keeper=makePlayer(0xf5d547,0,-21.5);
 
- if(ball.position.z < -34 && Math.abs(ball.position.x)<4){
-  blueScore++;
-  say('⚽ BUT POUR PF27 !');
-  reset();
- }
- if(ball.position.z > 34 && Math.abs(ball.position.x)<4){
-  redScore++;
-  say('BUT POUR ADV !');
-  reset();
- }
- if(Math.abs(ball.position.x)>20){
-  ballVelocity.x*=-.7;
-  ball.position.x=THREE.MathUtils.clamp(ball.position.x,-20,20);
- }
- if(ball.position.z>35||ball.position.z< -35){
-  reset();
- }
- score();
+ ball=new THREE.Mesh(
+  new THREE.SphereGeometry(.28,20,20),
+  new THREE.MeshStandardMaterial({color:0xffffff})
+ );
+ ball.position.set(0,.3,5);ball.castShadow=true;scene.add(ball);
+ player=players[0];
+
+ window.addEventListener("resize",resize);
+ animate();
 }
 
 function resize(){
- const w=canvas.clientWidth,h=canvas.clientHeight;
- renderer.setSize(w,h,false);
- camera.aspect=w/h;
+ if(!camera||!renderer)return;
+ camera.aspect=innerWidth/innerHeight;
  camera.updateProjectionMatrix();
+ renderer.setSize(innerWidth,innerHeight);
 }
-window.addEventListener('resize',resize);
 
-function animate(now){
+function startGame(){
+ menu.style.display="none";
+ game.style.display="block";
+ if(!renderer)setup();
+ playing=true;
+ seconds=0;
+ clearInterval(clockTimer);
+ clockTimer=setInterval(()=>{
+  if(!playing)return;
+  seconds++;
+  clockText.textContent=
+   String(Math.floor(seconds/60)).padStart(2,"0")+":"+
+   String(seconds%60).padStart(2,"0");
+ },1000);
+}
+
+function backMenu(){
+ playing=false;
+ clearInterval(clockTimer);
+ game.style.display="none";
+ menu.style.display="flex";
+}
+
+function animate(){
  requestAnimationFrame(animate);
- const dt=Math.min((now-last)/1000,.05);
- last=now;
- if(active){
-  update();
-  time+=dt;
-  document.getElementById('clock').textContent=
-   String(Math.floor(time/60)).padStart(2,'0')+':'+
-   String(Math.floor(time%60)).padStart(2,'0');
-  camera.position.lerp(new THREE.Vector3(
-   controlled.group.position.x*.3,34,
-   controlled.group.position.z+43
-  ),dt*1.2);
-  camera.lookAt(controlled.group.position.x*.2,0,
-   controlled.group.position.z-2);
+ if(!renderer)return;
+ const dt=.016;
+
+ if(playing){
+  const speed=.13;
+  if(keys.up)player.position.z-=speed;
+  if(keys.down)player.position.z+=speed;
+  if(keys.left)player.position.x-=speed;
+  if(keys.right)player.position.x+=speed;
+  player.position.x=THREE.MathUtils.clamp(player.position.x,-14,14);
+  player.position.z=THREE.MathUtils.clamp(player.position.z,-22,22);
+
+  // Adversaires : ils se rapprochent du ballon
+  enemies.forEach((enemy,i)=>{
+   const target=ball.position;
+   const dx=target.x-enemy.position.x;
+   const dz=target.z-enemy.position.z;
+   const distance=Math.hypot(dx,dz);
+   if(distance>1.8){
+    enemy.position.x+=dx/distance*.035;
+    enemy.position.z+=dz/distance*.035;
+   }
+  });
+
+  // Gardien : suit le ballon
+  keeper.position.x=THREE.MathUtils.clamp(ball.position.x,-2.5,2.5);
+
+  ball.position.add(ballVelocity);
+  ballVelocity.multiplyScalar(.985);
+  ballVelocity.y-=.008;
+  if(ball.position.y<.28){
+   ball.position.y=.28;
+   ballVelocity.y=Math.abs(ballVelocity.y)*.45;
+   if(Math.abs(ballVelocity.y)<.025)ballVelocity.y=0;
+  }
+
+  // Le ballon reste proche du joueur quand il est immobile
+  if(ballVelocity.length()<.025){
+   const distance=player.position.distanceTo(ball.position);
+   if(distance<1.5){
+    ball.position.x+=(player.position.x-ball.position.x)*.025;
+    ball.position.z+=(player.position.z-ball.position.z)*.025;
+   }
+  }
+
+  if(ball.position.z<-23&&Math.abs(ball.position.x)<3){
+   scoreBlue++;updateScore();resetBall();
+  }
+  if(ball.position.z>23&&Math.abs(ball.position.x)<3){
+   scoreRed++;updateScore();resetBall();
+  }
+
+  camera.position.x+=(player.position.x-camera.position.x)*.035;
+  camera.position.z+=(player.position.z+17-camera.position.z)*.035;
+  camera.lookAt(player.position.x,0,player.position.z-3);
  }
  renderer.render(scene,camera);
 }
 
-document.querySelectorAll('[data-key]').forEach(b=>{
- const k=b.dataset.key;
- b.addEventListener('pointerdown',e=>{
-  e.preventDefault();keys[k]=true;
-  b.setPointerCapture(e.pointerId);
- });
- ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>{
-  b.addEventListener(ev,()=>keys[k]=false);
- });
-});
-window.addEventListener('keydown',e=>{
- const m={ArrowUp:'up',ArrowDown:'down',
- ArrowLeft:'left',ArrowRight:'right',
- w:'up',s:'down',a:'left',d:'right'};
- if(m[e.key])keys[m[e.key]]=true;
- if(e.key===' ')shoot();
-});
-window.addEventListener('keyup',e=>{
- const m={ArrowUp:'up',ArrowDown:'down',
- ArrowLeft:'left',ArrowRight:'right',
- w:'up',s:'down',a:'left',d:'right'};
- if(m[e.key])keys[m[e.key]]=false;
+function updateScore(){
+ scoreText.textContent=`BLEU ${scoreBlue} - ${scoreRed} ROUGE`;
+}
+
+function resetBall(){
+ ball.position.set(0,.3,0);
+ ballVelocity.set(0,0,0);
+}
+
+function shoot(){
+ if(!playing)return;
+ ball.position.copy(player.position).add(new THREE.Vector3(0,1,-.7));
+ ballVelocity.set(0,.18,-.65);
+}
+
+function passBall(){
+ if(!playing)return;
+ const teammate=players[(activePlayer+1)%players.length];
+ ball.position.copy(player.position).add(new THREE.Vector3(0,.5,-.5));
+ const direction=teammate.position.clone().sub(ball.position).normalize();
+ ballVelocity.copy(direction.multiplyScalar(.38));
+}
+
+function lobBall(){
+ if(!playing)return;
+ ball.position.copy(player.position).add(new THREE.Vector3(0,1,-.5));
+ ballVelocity.set(0,.48,-.38);
+}
+
+function changePlayer(){
+ if(!playing)return;
+ activePlayer=(activePlayer+1)%players.length;
+ player=players[activePlayer];
+}
+
+document.querySelectorAll("[data-key]").forEach(button=>{
+ const key=button.dataset.key;
+ button.addEventListener("pointerdown",e=>{e.preventDefault();keys[key]=true});
+ button.addEventListener("pointerup",()=>keys[key]=false);
+ button.addEventListener("pointerleave",()=>keys[key]=false);
+ button.addEventListener("pointercancel",()=>keys[key]=false);
 });
 
-window.startGame=()=>{
- document.getElementById('menu').style.display='none';
- document.getElementById('game').style.display='block';
- resize();
- active=true;
- say('LE MATCH COMMENCE !');
-};
-window.backMenu=()=>{
- active=false;
- document.getElementById('game').style.display='none';
- document.getElementById('menu').style.display='flex';
-};
-
-resize();
-requestAnimationFrame(animate);
+window.addEventListener("keydown",e=>{
+ if(e.key==="ArrowUp"||e.key==="w")keys.up=true;
+ if(e.key==="ArrowDown"||e.key==="s")keys.down=true;
+ if(e.key==="ArrowLeft"||e.key==="a")keys.left=true;
+ if(e.key==="ArrowRight"||e.key==="d")keys.right=true;
+});
+window.addEventListener("keyup",e=>{
+ if(e.key==="ArrowUp"||e.key==="w")keys.up=false;
+ if(e.key==="ArrowDown"||e.key==="s")keys.down=false;
+ if(e.key==="ArrowLeft"||e.key==="a")keys.left=false;
+ if(e.key==="ArrowRight"||e.key==="d")keys.right=false;
+});
 </script>
 </body>
 </html>
