@@ -38,7 +38,7 @@ canvas{display:block}
 <h1>PRO FOOTBALL 2027</h1>
 <p>LE FOOTBALL PREND UNE NOUVELLE DIMENSION</p>
 <div class="menu-buttons">
-<button onclick="startGame()">⚽ JOUER</button>
+<button id="playButton">⚽ JOUER</button>
 <button onclick="alert('Mode carrière : bientôt disponible !')">🏆 CARRIÈRE</button>
 <button onclick="alert('Mode entraînement : bientôt disponible !')">🎯 ENTRAÎNEMENT</button>
 <button onclick="alert('Paramètres : bientôt disponibles !')">⚙️ PARAMÈTRES</button>
@@ -330,6 +330,15 @@ window.addEventListener("keyup",e=>{
  if(e.key==="ArrowDown"||e.key==="s")keys.down=false;
  if(e.key==="ArrowLeft"||e.key==="a")keys.left=false;
  if(e.key==="ArrowRight"||e.key==="d")keys.right=false;
+});
+</script><script>
+document.getElementById("playButton").addEventListener("click", function() {
+  document.getElementById("menu").style.display = "none";
+  document.getElementById("game").style.display = "block";
+
+  if (typeof startGame === "function") {
+    startGame();
+  }
 });
 </script>
 </body>
